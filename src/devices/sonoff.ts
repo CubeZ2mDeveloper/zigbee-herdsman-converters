@@ -1561,7 +1561,8 @@ const featureGates = {
     trvzbl_support_single_temperature: firmwareSupportFeaturesVersion("1.0.5", "lower", {modelID: "TRV-ZBL"}),
     // Expose anti-stuck scheduling, holiday mode, radar occupancy and its timeout, and screen temperature selection.
     tpwgzba_support_iteration: firmwareSupportFeaturesVersion("1.0.6", "higher", {modelID: "TP-WGZBA"}),
-    zbminir2_external_switch_actions: firmwareSupportFeaturesVersion("1.1.0", "higher", {modelID: "ZBMINIR2"}),
+    zbminir2_external_switch_actions: firmwareSupportFeaturesVersion("1.1.0", "higher"),
+    zbminir2_external_switch_switch_on_off: firmwareSupportFeaturesVersion("1.1.1", "higher"),
     zbminil2_external_switch_trigger_mode: firmwareSupportFeaturesVersion("1.0.19", "higher", {modelID: "ZBMINIL2"}),
     zbrbs_single_switch_mode: firmwareSupportFeaturesVersion("1.2.0", "higher", {modelID: "MINI-ZBRBS"}),
     mini_zb2gs_external_switch_actions: firmwareSupportFeaturesVersion("1.1.2", "higher", {modelID: "MINI-ZB2GS"}),
@@ -12551,7 +12552,11 @@ export const definitions: DefinitionWithExtend[] = [
             }),
             sonoffExtend.externalSwitchTriggerMode(),
             sonoffExtend.inchingControlSet(),
-            sonoffExtend.externalSwitchActions({gate: featureGates.zbminir2_external_switch_actions}),
+            withConditionalEnumValues(
+                sonoffExtend.externalSwitchActions({gate: featureGates.zbminir2_external_switch_actions}),
+                ["switch_on", "switch_off"],
+                featureGates.zbminir2_external_switch_switch_on_off,
+            ),
         ],
         ota: true,
         configure: async (device, coordinatorEndpoint) => {
