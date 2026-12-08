@@ -1545,6 +1545,7 @@ const featureGates = {
     mini_zb2gsl_external_switch_actions: firmwareSupportFeaturesVersion("1.0.5", "higher", {modelID: "MINI-ZB2GS-L"}),
     snzb09p_support_chime: firmwareSupportFeaturesVersion("1.1.9", "higher", {modelID: "SNZB-09P"}),
     snzb09p_support_alarm_status: firmwareSupportFeaturesVersion("1.1.9", "higher", {modelID: "SNZB-09P"}),
+    s60zbtp_support_child_lock: firmwareSupportFeaturesVersion("2.1.4", "higher"),
     // Single-channel SWV-ZF* supports unified units from 1.1.0; dual-channel SWV-ZF2 supports them from 1.0.9.
     swvzne_supports_unified_imperial_gallon: (device?: Zh.Device): boolean => {
         if (!device) return false;
@@ -1758,6 +1759,7 @@ type ExternalInchingAgs = {
 
 export interface SonoffEwelink {
     attributes: {
+        childLock: number;
         networkLed: number;
         backLight: number;
         faultCode: number;
@@ -2269,6 +2271,7 @@ const sonoffExtend = {
             name: "customClusterEwelink",
             ID: 0xfc11,
             attributes: {
+                childLock: {name: "childLock", ID: 0x0000, type: Zcl.DataType.BOOLEAN, write: true},
                 networkLed: {name: "networkLed", ID: 0x0001, type: Zcl.DataType.BOOLEAN, write: true},
                 backLight: {name: "backLight", ID: 0x0002, type: Zcl.DataType.BOOLEAN, write: true},
                 faultCode: {name: "faultCode", ID: 0x0010, type: Zcl.DataType.INT32, write: true, min: -2147483648},
@@ -11275,6 +11278,18 @@ export const definitions: DefinitionWithExtend[] = [
                 configureReporting: true,
             }),
             sonoffExtend.addCustomClusterEwelink(),
+            withConditionalExpose(
+                m.binary<"customClusterEwelink", SonoffEwelink>({
+                    name: "child_lock",
+                    cluster: "customClusterEwelink",
+                    attribute: "childLock",
+                    entityCategory: "config",
+                    description: "Enables/disables physical input on the device",
+                    valueOn: ["LOCK", 0x01],
+                    valueOff: ["UNLOCK", 0x00],
+                }),
+                featureGates.s60zbtp_support_child_lock,
+            ),
             m.binary<"customClusterEwelink", SonoffEwelink>({
                 name: "network_indicator",
                 cluster: "customClusterEwelink",
@@ -11406,6 +11421,18 @@ export const definitions: DefinitionWithExtend[] = [
                 configureReporting: true,
             }),
             sonoffExtend.addCustomClusterEwelink(),
+            withConditionalExpose(
+                m.binary<"customClusterEwelink", SonoffEwelink>({
+                    name: "child_lock",
+                    cluster: "customClusterEwelink",
+                    attribute: "childLock",
+                    entityCategory: "config",
+                    description: "Enables/disables physical input on the device",
+                    valueOn: ["LOCK", 0x01],
+                    valueOff: ["UNLOCK", 0x00],
+                }),
+                featureGates.s60zbtp_support_child_lock,
+            ),
             m.binary<"customClusterEwelink", SonoffEwelink>({
                 name: "network_indicator",
                 cluster: "customClusterEwelink",
